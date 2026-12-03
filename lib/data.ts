@@ -86,7 +86,7 @@ export const PLAYERS: Player[] = [
   { name: "David Forbes", ranking: 80, email: "forbdav@4securemail.com", phone: "646-599-2179", team: "Weitz" },
 
   // Team Singer
-  { name: "Yuval Galron", ranking: 90, email: "ygalron6@gmail.com", phone: "770-544-8376", team: "Singer" },
+  { name: "Yuval Galron", ranking: 96, email: "ygalron6@gmail.com", phone: "770-544-8376", team: "Singer" },
   { name: "Brian Singer", ranking: 88, email: "briansinger79@gmail.com", phone: "847-772-5856", team: "Singer" },
   { name: "Steph Noh", ranking: 84, email: "stephen.noh@gmail.com", phone: "224-612-1483", team: "Singer" },
   { name: "Reed Schlesinger", ranking: 84, email: "reed.schlesinger99@gmail.com", phone: "561-715-3976", team: "Singer" },
