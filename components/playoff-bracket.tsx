@@ -4,9 +4,13 @@ import { RotateCcw } from "lucide-react";
 import { PLAYOFFS, TEAM_NAMES, formatTime } from "@/lib/data";
 import {
   FIRST_ROUND,
+  QUARTERFINALS,
   getFirstRound,
   getFirstRoundByes,
+  getRoundMatchups,
   isFirstRoundUpcoming,
+  isRoundUpcoming,
+  type Matchup,
 } from "@/lib/playoffs";
 import { useNow } from "@/lib/use-now";
 import { SiteHeader } from "@/components/site-header";
@@ -32,6 +36,10 @@ export function PlayoffBracket() {
   const byes = getFirstRoundByes();
   const now = useNow();
   const upcoming = now == null || isFirstRoundUpcoming(now);
+  const quarters = getRoundMatchups(QUARTERFINALS.date);
+  const quartersUpcoming =
+    quarters.length > 0 && !upcoming && (now == null || isRoundUpcoming(QUARTERFINALS.date, now));
+  const currentIdx = upcoming ? 0 : quartersUpcoming ? 1 : -1;
 
   return (
     <div className="relative z-10 min-h-screen flex flex-col">
@@ -41,7 +49,7 @@ export function PlayoffBracket() {
         {/* Round strip */}
         <ol className="surface rounded-xl grid grid-cols-4 mb-6 overflow-hidden">
           {PLAYOFFS.map((p, i) => {
-            const current = i === 0 && upcoming;
+            const current = i === currentIdx;
             return (
               <li
                 key={p.round}
@@ -69,37 +77,23 @@ export function PlayoffBracket() {
           })}
         </ol>
 
+        {/* Quarterfinals, once posted */}
+        {quarters.length > 0 && (
+          <RoundSection
+            round={QUARTERFINALS.round}
+            date={QUARTERFINALS.date}
+            next={quartersUpcoming}
+            matchups={quarters}
+          />
+        )}
+
         {/* First round */}
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <div className="flex items-center gap-2.5">
-            <h2 className="font-display text-lg tracking-wide uppercase text-foreground/90">
-              {FIRST_ROUND.round}
-            </h2>
-            {upcoming && (
-              <span className="px-1.5 py-0.5 rounded-md bg-orange/15 text-orange text-[0.6rem] font-semibold uppercase tracking-[0.12em]">
-                Next up
-              </span>
-            )}
-          </div>
-          <span className="text-sm text-muted-foreground tabular-nums">
-            {fmtDate(FIRST_ROUND.date)}
-          </span>
-        </div>
-        <div className="space-y-2.5 mb-6">
-          {matchups.map((m) => (
-            <div key={m.high.team} className="surface rounded-xl flex items-stretch overflow-hidden">
-              <div className="flex-1 min-w-0 py-1.5">
-                <TeamRow seed={m.high.seed} team={m.high.team} />
-                <TeamRow seed={m.low.seed} team={m.low.team} />
-              </div>
-              <div className="w-[5.5rem] shrink-0 flex items-center justify-center border-l border-border/40">
-                <span className="text-sm font-semibold tabular-nums text-foreground">
-                  {formatTime(m.game.time)}
-                </span>
-              </div>
-            </div>
-          ))}
-        </div>
+        <RoundSection
+          round={FIRST_ROUND.round}
+          date={FIRST_ROUND.date}
+          next={upcoming}
+          matchups={matchups}
+        />
 
         {/* Byes */}
         <div className="surface rounded-xl px-4 py-3.5">
@@ -118,7 +112,9 @@ export function PlayoffBracket() {
           </div>
           <p className="text-xs text-muted-foreground mt-2.5 leading-relaxed">
             They meet the five first-round winners in the quarterfinals on{" "}
-            {fmtDate(PLAYOFFS[1].date)}. Matchups post after {FIRST_ROUND.date.split(" ").slice(1).join(" ")}.
+            {fmtDate(QUARTERFINALS.date)}.
+            {quarters.length === 0 &&
+              ` Matchups post after ${FIRST_ROUND.date.split(" ").slice(1).join(" ")}.`}
           </p>
         </div>
 
@@ -134,6 +130,51 @@ export function PlayoffBracket() {
       </main>
       <SiteFooter />
     </div>
+  );
+}
+
+function RoundSection({
+  round,
+  date,
+  next,
+  matchups,
+}: {
+  round: string;
+  date: string;
+  next: boolean;
+  matchups: Matchup[];
+}) {
+  return (
+    <>
+      <div className="flex items-center justify-between gap-2 mb-3">
+        <div className="flex items-center gap-2.5">
+          <h2 className="font-display text-lg tracking-wide uppercase text-foreground/90">
+            {round}
+          </h2>
+          {next && (
+            <span className="px-1.5 py-0.5 rounded-md bg-orange/15 text-orange text-[0.6rem] font-semibold uppercase tracking-[0.12em]">
+              Next up
+            </span>
+          )}
+        </div>
+        <span className="text-sm text-muted-foreground tabular-nums">{fmtDate(date)}</span>
+      </div>
+      <div className="space-y-2.5 mb-6">
+        {matchups.map((m) => (
+          <div key={m.high.team} className="surface rounded-xl flex items-stretch overflow-hidden">
+            <div className="flex-1 min-w-0 py-1.5">
+              <TeamRow seed={m.high.seed} team={m.high.team} />
+              <TeamRow seed={m.low.seed} team={m.low.team} />
+            </div>
+            <div className="w-[5.5rem] shrink-0 flex items-center justify-center border-l border-border/40">
+              <span className="text-sm font-semibold tabular-nums text-foreground">
+                {formatTime(m.game.time)}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
   );
 }
 

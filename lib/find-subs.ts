@@ -1,7 +1,9 @@
-import { PLAYERS, SCHEDULE, type Player } from "./data";
+import { PLAYERS, SCHEDULE, getEliminatedTeams, type Player } from "./data";
 
 export interface EligibleSub extends Player {
   ownGame: { time: string; opponent: string } | null;
+  /** Team is already out of the playoffs (free that night, not on a bye). */
+  eliminated: boolean;
 }
 
 export function findEligibleSubs(
@@ -30,6 +32,8 @@ export function findEligibleSubs(
     }
   );
 
+  const eliminated = new Set(getEliminatedTeams(gameDate));
+
   return PLAYERS.filter(
     (p) => p.ranking <= targetRanking && !conflictingTeams.has(p.team)
   )
@@ -45,6 +49,7 @@ export function findEligibleSubs(
               opponent: ownGame.team1 === p.team ? ownGame.team2 : ownGame.team1,
             }
           : null,
+        eliminated: eliminated.has(p.team),
       };
     })
     .sort((a, b) => b.ranking - a.ranking || a.name.localeCompare(b.name));

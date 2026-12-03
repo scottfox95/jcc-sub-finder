@@ -62,12 +62,27 @@ export interface Matchup {
   low: { team: string; seed: number | null };
 }
 
+export const QUARTERFINALS = PLAYOFFS[1];
+
+/** A round's night is still to come (or under way). False if it isn't scheduled. */
+export function isRoundUpcoming(date: string, now: number): boolean {
+  const games = getGamesByDate(date);
+  if (games.length === 0) return false;
+  return now < Math.max(...games.map((g) => gameStartMs(g.date, g.time))) + GAME_MS;
+}
+
 /** First-round games with the higher seed listed first. */
 export function getFirstRound(): Matchup[] {
-  return getGamesByDate(FIRST_ROUND.date).map((game) => {
+  return getRoundMatchups(FIRST_ROUND.date);
+}
+
+/** A playoff night's games with the higher seed listed first. */
+export function getRoundMatchups(date: string): Matchup[] {
+  return getGamesByDate(date).map((game) => {
     const a = { team: game.team1, seed: PLAYOFF_SEEDS[game.team1] ?? null };
     const b = { team: game.team2, seed: PLAYOFF_SEEDS[game.team2] ?? null };
-    const aFirst = (a.seed ?? 99) <= (b.seed ?? 99);
+    // A missing seed is a top-3 bye team, so it outranks every listed seed.
+    const aFirst = (a.seed ?? 0) <= (b.seed ?? 0);
     return { game, high: aFirst ? a : b, low: aFirst ? b : a };
   });
 }
