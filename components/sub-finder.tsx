@@ -445,6 +445,11 @@ function SubCard({
             <p className="text-xs text-orange-dim mt-2">
               Playing @ {formatTime(sub.ownGame.time)} vs {sub.ownGame.opponent}
             </p>
+          ) : sub.eliminated ? (
+            <span className="inline-flex items-center gap-1.5 mt-2 px-2 py-0.5 rounded-md bg-secondary/60 hairline text-[0.7rem] font-medium text-muted-foreground">
+              <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground/60" />
+              Out of playoffs &middot; free
+            </span>
           ) : (
             <span className="inline-flex items-center gap-1.5 mt-2 px-2 py-0.5 rounded-md bg-emerald-500/10 shadow-[inset_0_0_0_1px_rgba(16,185,129,0.2)] text-[0.7rem] font-medium text-emerald-400">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />

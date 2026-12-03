@@ -223,6 +223,12 @@ export const SCHEDULE: Game[] = [
   { date: "Wed Dec 2", time: "20:00", team1: "Hawkins", team2: "Schnipper" },
   { date: "Wed Dec 2", time: "21:00", team1: "Roth", team2: "Khoury" },
   { date: "Wed Dec 2", time: "21:00", team1: "Kirkley", team2: "Jackson" },
+
+  // Wed Dec 9: Playoffs, Quarterfinals (Hawkins, Jackson, Rosner, Roth, Tohar out)
+  { date: "Wed Dec 9", time: "19:45", team1: "Spielman", team2: "Schnipper" },
+  { date: "Wed Dec 9", time: "19:45", team1: "Spizman", team2: "Weitz" },
+  { date: "Wed Dec 9", time: "20:45", team1: "Singer", team2: "Khoury" },
+  { date: "Wed Dec 9", time: "20:45", team1: "Kirkley", team2: "Levine" },
 ];
 
 export function getTeamPlayers(team: string): Player[] {
@@ -276,14 +282,33 @@ export function getGamesByDate(date: string): Game[] {
   );
 }
 
-/** Teams NOT playing on a given date (i.e., on bye that week). */
-export function getByeTeams(date: string): string[] {
+function teamsPlayingOn(dates: string[]): Set<string> {
   const playing = new Set<string>();
   for (const g of SCHEDULE) {
-    if (g.date === date) {
+    if (dates.includes(g.date)) {
       playing.add(g.team1);
       playing.add(g.team2);
     }
   }
-  return TEAM_NAMES.filter((t) => !playing.has(t));
+  return playing;
+}
+
+/**
+ * Teams knocked out of the playoffs before a given night. Empty in the regular
+ * season. On a playoff night, a team is still alive if it plays that night or
+ * on any later night on the schedule (so first-round byes count as alive).
+ */
+export function getEliminatedTeams(date: string): string[] {
+  if (!PLAYOFFS.some((p) => p.date === date)) return [];
+  const dates = getGameDates();
+  if (!dates.includes(date)) return [];
+  const alive = teamsPlayingOn(dates.slice(dates.indexOf(date)));
+  return TEAM_NAMES.filter((t) => !alive.has(t));
+}
+
+/** Teams still alive but NOT playing on a given date (i.e., on bye that week). */
+export function getByeTeams(date: string): string[] {
+  const playing = teamsPlayingOn([date]);
+  const out = new Set(getEliminatedTeams(date));
+  return TEAM_NAMES.filter((t) => !playing.has(t) && !out.has(t));
 }
