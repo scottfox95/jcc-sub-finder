@@ -63,6 +63,7 @@ export interface Matchup {
 }
 
 export const QUARTERFINALS = PLAYOFFS[1];
+export const SEMIFINALS = PLAYOFFS[2];
 
 /** A round's night is still to come (or under way). False if it isn't scheduled. */
 export function isRoundUpcoming(date: string, now: number): boolean {

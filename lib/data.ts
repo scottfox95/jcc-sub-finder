@@ -229,6 +229,10 @@ export const SCHEDULE: Game[] = [
   { date: "Wed Dec 9", time: "19:45", team1: "Spizman", team2: "Weitz" },
   { date: "Wed Dec 9", time: "20:45", team1: "Singer", team2: "Khoury" },
   { date: "Wed Dec 9", time: "20:45", team1: "Kirkley", team2: "Levine" },
+
+  // Wed Dec 16: Playoffs, Semifinals (Schnipper, Weitz, Khoury, Kirkley out)
+  { date: "Wed Dec 16", time: "20:00", team1: "Spizman", team2: "Levine" },
+  { date: "Wed Dec 16", time: "21:00", team1: "Spielman", team2: "Singer" },
 ];
 
 export function getTeamPlayers(team: string): Player[] {

@@ -5,6 +5,7 @@ import { PLAYOFFS, TEAM_NAMES, formatTime } from "@/lib/data";
 import {
   FIRST_ROUND,
   QUARTERFINALS,
+  SEMIFINALS,
   getFirstRound,
   getFirstRoundByes,
   getRoundMatchups,
@@ -39,7 +40,13 @@ export function PlayoffBracket() {
   const quarters = getRoundMatchups(QUARTERFINALS.date);
   const quartersUpcoming =
     quarters.length > 0 && !upcoming && (now == null || isRoundUpcoming(QUARTERFINALS.date, now));
-  const currentIdx = upcoming ? 0 : quartersUpcoming ? 1 : -1;
+  const semis = getRoundMatchups(SEMIFINALS.date);
+  const semisUpcoming =
+    semis.length > 0 &&
+    !upcoming &&
+    !quartersUpcoming &&
+    (now == null || isRoundUpcoming(SEMIFINALS.date, now));
+  const currentIdx = upcoming ? 0 : quartersUpcoming ? 1 : semisUpcoming ? 2 : -1;
 
   return (
     <div className="relative z-10 min-h-screen flex flex-col">
@@ -76,6 +83,16 @@ export function PlayoffBracket() {
             );
           })}
         </ol>
+
+        {/* Semifinals, once posted */}
+        {semis.length > 0 && (
+          <RoundSection
+            round={SEMIFINALS.round}
+            date={SEMIFINALS.date}
+            next={semisUpcoming}
+            matchups={semis}
+          />
+        )}
 
         {/* Quarterfinals, once posted */}
         {quarters.length > 0 && (
